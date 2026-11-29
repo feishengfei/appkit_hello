@@ -30,6 +30,23 @@ cmake --build build
 ./build/Debug/hello
 ```
 
+## 生成分发 DMG 镜像
+
+```bash
+git clean -dxff .
+
+# 编译 Release .app
+cmake -B build -G Xcode && cmake --build build --config Release
+
+create-dmg \
+    --volname "HelloAppKit Install" \
+    --window-pos 200 120 \
+    --window-size 600 300 \
+    --app-drop-link 420 120 \
+    "hello‑appkit.dmg" \
+    "build/Release/hello.app"
+```
+
 ## 关键问题说明：@main 入口的差异
 > 问题：
 > 手动命令行编译：`swiftc hello.swift -framework AppKit -o hello`，**不需要写 `@main`，可以直接写顶层执行代码**；
