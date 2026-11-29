@@ -3,3 +3,6 @@
 tags
 hello
 /build
+.DS_Store
+*.icns
+/*.iconset/
