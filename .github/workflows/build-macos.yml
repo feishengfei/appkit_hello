@@ -21,7 +21,7 @@ jobs:
 
       - name: Install dependencies (cmake, create-dmg)
         run: |
-          brew install cmake create‑dmg
+          brew install cmake create-dmg
 
       - name: Clean & CMake configure (Xcode generator)
         run: |
