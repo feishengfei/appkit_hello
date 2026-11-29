@@ -1,0 +1,70 @@
+name: Build macOS AppKit Swift
+
+# 触发条件：push任意分支；打git tag(v*)的时候触发发布Release
+on:
+  push:
+    branches: [ main ]
+    tags:
+      - 'v*'
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs‑on: macos‑latest
+    # 只构建 Apple Silicon arm64，不编译x86_64 intel
+    environment:
+      name: github‑pages
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Install dependencies (cmake, create‑dmg)
+        run: |
+          brew install cmake create‑dmg
+
+      - name: Clean & CMake configure (Xcode generator)
+        run: |
+          git clean -dxff .
+          cmake -B build -G Xcode
+
+      - name: Build Release configuration
+        run: |
+          cmake --build build --config Release
+
+      - name: Generate DMG installer image
+        run: |
+          create‑dmg \
+            --volname "HelloAppKit Install" \
+            --window‑pos 200 120 \
+            --window‑size 600 300 \
+            --app‑drop‑link 420 120 \
+            "hello‑appkit.dmg" \
+            "build/Release/hello.app"
+
+      - name: Zip hello.app for artifact
+        run: |
+          cd build/Release
+          zip -r ../../hello.app.zip hello.app
+
+      - name: Upload CI Artifacts (for PR / branch build)
+        uses: actions/upload‑artifact@v4
+        with:
+          name: macos‑artifacts
+          path: |
+            hello‑appkit.dmg
+            hello.app.zip
+
+      # ========== 如果是git tag推送，自动创建GitHub Release并上传二进制 ==========
+      - name: Create GitHub Release (only on tag push)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action‑gh‑release@v2
+        with:
+          files: |
+            hello‑appkit.dmg
+            hello.app.zip
+          generate_release_notes: true
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
