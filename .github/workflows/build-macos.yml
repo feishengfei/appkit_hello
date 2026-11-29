@@ -11,15 +11,15 @@ on:
 
 jobs:
   build:
-    runs‑on: macos‑latest
+    runs-on: macos-latest
     # 只构建 Apple Silicon arm64，不编译x86_64 intel
     environment:
-      name: github‑pages
+      name: github-pages
     steps:
       - name: Checkout source code
         uses: actions/checkout@v4
 
-      - name: Install dependencies (cmake, create‑dmg)
+      - name: Install dependencies (cmake, create-dmg)
         run: |
           brew install cmake create‑dmg
 
@@ -34,12 +34,12 @@ jobs:
 
       - name: Generate DMG installer image
         run: |
-          create‑dmg \
+          create-dmg \
             --volname "HelloAppKit Install" \
-            --window‑pos 200 120 \
-            --window‑size 600 300 \
-            --app‑drop‑link 420 120 \
-            "hello‑appkit.dmg" \
+            --window-pos 200 120 \
+            --window-size 600 300 \
+            --app-drop-link 420 120 \
+            "hello-appkit.dmg" \
             "build/Release/hello.app"
 
       - name: Zip hello.app for artifact
@@ -48,20 +48,20 @@ jobs:
           zip -r ../../hello.app.zip hello.app
 
       - name: Upload CI Artifacts (for PR / branch build)
-        uses: actions/upload‑artifact@v4
+        uses: actions/upload-artifact@v4
         with:
-          name: macos‑artifacts
+          name: macos-artifacts
           path: |
-            hello‑appkit.dmg
+            hello-appkit.dmg
             hello.app.zip
 
       # ========== 如果是git tag推送，自动创建GitHub Release并上传二进制 ==========
       - name: Create GitHub Release (only on tag push)
         if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action‑gh‑release@v2
+        uses: softprops/action-gh-release@v2
         with:
           files: |
-            hello‑appkit.dmg
+            hello-appkit.dmg
             hello.app.zip
           generate_release_notes: true
           draft: false
